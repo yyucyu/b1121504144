@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteSwipe | 綠色科技新創期末發表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316', // Orange for food
+                            600: '#ea580c',
+                            900: '#7c2d12',
+                        },
+                        eco: {
+                            500: '#22c55e',
+                            600: '#16a34a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .phone-mockup {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 12px solid #1f2937;
+            border-radius: 2.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+        .swipe-card {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .swipe-left { transform: translateX(-150%) rotate(-15deg); opacity: 0; }
+        .swipe-right { transform: translateX(150%) rotate(15deg); opacity: 0; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #f97316; border-radius: 4px; }
+        
+        /* Typing effect cursor */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans custom-scrollbar">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-white/90 backdrop-blur-md shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center space-x-2">
+                    <i class="fas fa-carrot text-primary-500 text-2xl"></i>
+                    <span class="font-bold text-xl text-gray-900">BiteSwipe 專案發表</span>
+                </div>
+                <div class="hidden md:flex space-x-6 text-sm">
+                    <a href="#product" class="text-gray-600 hover:text-primary-600 font-medium">1. The Product</a>
+                    <a href="#sandbox" class="text-gray-600 hover:text-primary-600 font-medium text-primary-600 font-bold"><i class="fas fa-flask mr-1"></i>2. 教授測試區</a>
+                    <a href="#process" class="text-gray-600 hover:text-primary-600 font-medium">3. AI 協作日誌</a>
+                    <a href="#human" class="text-gray-600 hover:text-primary-600 font-medium">4. Human Touch</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / The Product (30%) -->
+    <section id="product" class="pt-28 pb-16 bg-gradient-to-b from-primary-50 to-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="bg-primary-100 text-primary-600 px-4 py-1 rounded-full text-sm font-bold tracking-wide">The Green Product (30%)</span>
+                <h1 class="mt-6 text-4xl font-extrabold text-gray-900 sm:text-5xl">
+                    BiteSwipe：終結租屋族的「半顆高麗菜」危機
+                </h1>
+                <p class="mt-4 text-xl text-gray-500 max-w-3xl mx-auto">
+                    永續影響力 (Impact)：<strong class="text-primary-600">解決大學生「想自炊但食材用不完」的痛點，透過 Tinder 式的調味料與畸零食材配對，預計每年拯救校園周邊 5 噸的食物浪費，減少甲烷排放。</strong>
+                </p>
+            </div>
+
+            <!-- Live Demo Interactive Area -->
+            <div class="flex flex-col md:flex-row justify-center items-center gap-12 mt-10">
+                <!-- Phone Mockup -->
+                <div class="phone-mockup w-80 h-[600px] bg-white flex flex-col">
+                    <div class="bg-primary-500 text-white p-4 flex justify-between items-center">
+                        <i class="fas fa-hamburger text-xl"></i>
+                        <span class="font-bold text-lg tracking-wider">BiteSwipe</span>
+                        <i class="fas fa-map-marker-alt text-xl"></i>
+                    </div>
+                    
+                    <!-- Stats Bar -->
+                    <div class="bg-primary-50 text-center py-2 border-b border-primary-100 flex justify-center gap-4 text-sm">
+                        <div>
+                            <span class="text-xs text-gray-500 block">拯救食材</span>
+                            <span class="font-bold text-primary-600" id="food-score">8.5 kg</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-500 block">省下伙食費</span>
+                            <span class="font-bold text-eco-600" id="money-score">$ 450</span>
+                        </div>
+                    </div>
+
+                    <!-- Swipe Area -->
+                    <div class="flex-1 relative p-4 bg-gray-100 flex items-center justify-center overflow-hidden">
+                        <div id="card-container" class="absolute w-full h-full p-4 flex items-center justify-center">
+                            <!-- Card is injected via JS -->
+                        </div>
+                        
+                        <!-- Empty State -->
+                        <div id="empty-state" class="hidden text-center z-0">
+                            <i class="fas fa-box-open text-4xl text-gray-300 mb-3"></i>
+                            <p class="text-gray-500 font-medium">附近鄰居的冰箱空了！</p>
+                            <button onclick="resetCards()" class="mt-4 px-4 py-2 bg-primary-500 text-white rounded-full text-sm hover:bg-primary-600 transition">重新載入</button>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="bg-white p-6 flex justify-around items-center border-t border-gray-100 z-10 relative">
+                        <button onclick="handleSwipe('left')" class="w-14 h-14 bg-white border-2 border-red-500 text-red-500 rounded-full flex items-center justify-center text-2xl hover:bg-red-50 transition transform hover:scale-110 shadow-md">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="text-xs text-gray-400 font-bold">教授請點擊左右<br>測試配對</div>
+                        <button onclick="handleSwipe('right')" class="w-14 h-14 bg-white border-2 border-eco-500 text-eco-500 rounded-full flex items-center justify-center text-2xl hover:bg-eco-50 transition transform hover:scale-110 shadow-md">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Features Explanation -->
+                <div class="max-w-md space-y-6">
+                    <h3 class="text-2xl font-bold text-gray-900">為什麼不用 Facebook 社團？</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <div class="flex-shrink-0 h-6 w-6 rounded-full bg-primary-100 flex items-center justify-center mt-1">
+                                <i class="fas fa-bolt text-primary-600 text-sm"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-lg font-bold">消滅社交尷尬 (Frictionless)</h4>
+                                <p class="text-gray-600 text-sm">大學生不想為了半顆洋蔥跟陌生人約面交。我們設計了「匿名滑動 + 宿舍共享冰箱 (BiteStation) 取件」機制。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div class="flex-shrink-0 h-6 w-6 rounded-full bg-primary-100 flex items-center justify-center mt-1">
+                                <i class="fas fa-camera text-primary-600 text-sm"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-lg font-bold">AI 懶人上架</h4>
+                                <p class="text-gray-600 text-sm">不會有人想幫一罐剩下一半的黑胡椒粒寫文案。拍照後，AI 自動判斷剩餘量與過期風險。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 👨‍🏫 TEACHER SANDBOX (New Interactive Section) -->
+    <section id="sandbox" class="py-16 bg-gray-900 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-primary-600 opacity-20 blur-3xl"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex items-center justify-between mb-10 border-b border-gray-700 pb-4">
+                <div>
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase">Interactive Demo</span>
+                    <h2 class="mt-4 text-3xl font-extrabold">👨‍🏫 教授專屬測試沙盒</h2>
+                    <p class="text-gray-400 mt-2">評分委員您好！請直接在這裡點擊測試，體驗我如何規劃本平台的 AI 功能。</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <!-- Sandbox 1: AI Auto-Tagging -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-4 text-primary-400"><i class="fas fa-camera mr-2"></i>測試 1：AI 食材辨識引擎</h3>
+                    <p class="text-sm text-gray-400 mb-4">使用者只需上傳照片，免輸入任何文字。請點擊下方按鈕測試。</p>
+                    
+                    <div class="flex gap-4 mb-4">
+                        <button onclick="runAIVisionTest()" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition flex items-center">
+                            <i class="fas fa-upload mr-2"></i> 模擬上傳「用剩的牛番茄」照片
+                        </button>
+                    </div>
+
+                    <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm min-h-[150px] relative border border-gray-700">
+                        <div id="vision-loading" class="hidden absolute inset-0 bg-gray-900/80 flex items-center justify-center">
+                            <i class="fas fa-circle-notch fa-spin text-primary-500 text-2xl"></i>
+                        </div>
+                        <div class="text-gray-500 mb-2"># AI 分析結果將顯示於此...</div>
+                        <div id="vision-output" class="text-green-400 whitespace-pre-line"></div>
+                    </div>
+                </div>
+
+                <!-- Sandbox 2: Prompt Comparison Generator -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-4 text-primary-400"><i class="fas fa-magic mr-2"></i>測試 2：Prompt 詠唱差異對比</h3>
+                    <p class="text-sm text-gray-400 mb-4">體驗「一般大學生」與「我（加上角色設定與限制條件）」下達 Prompt 所產生完全不同的點子品質。</p>
+                    
+                    <div class="flex gap-2 mb-4">
+                        <button onclick="runPromptTest('bad')" class="bg-gray-600 hover:bg-gray-500 text-white px-3 py-2 rounded-lg text-sm font-bold transition">
+                            執行失敗的 Prompt
+                        </button>
+                        <button onclick="runPromptTest('good')" class="bg-eco-600 hover:bg-eco-500 text-white px-3 py-2 rounded-lg text-sm font-bold transition shadow-[0_0_10px_rgba(34,197,94,0.4)]">
+                            執行成功的 Prompt
+                        </button>
+                    </div>
+
+                    <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm min-h-[150px] border border-gray-700">
+                        <div id="prompt-output" class="text-gray-300 whitespace-pre-line">等待指令輸入...</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- The Process / 5 Steps -->
+    <section id="process" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-8 border-l-4 border-primary-500 pl-4">AI 協作航海日誌：設計思考五部曲</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="text-primary-600 font-bold mb-2">Step 1: 同理心 (Empathize)</div>
+                    <h3 class="text-xl font-bold mb-3">呼叫「AI 永續市場研究員」</h3>
+                    <p class="text-sm text-gray-600 mb-4"><strong>指令：</strong>請爬梳 Dcard 租屋版與料理版，總結大學生「自炊」時最常產生的浪費痛點。</p>
+                    <div class="bg-white p-3 rounded text-sm border-l-2 border-gray-300 shadow-sm">
+                        <strong>AI 產出精華：</strong>
+                        <ul class="list-disc pl-5 mt-2 space-y-1 text-gray-600">
+                            <li>痛點 1：食譜需要「一小匙」，超市只賣「一整罐」。</li>
+                            <li>痛點 2：在臉書送人還要約時間，最後嫌麻煩直接丟掉。</li>
+                            <li><strong>Persona：</strong>「三分鐘熱度小廚神」阿翔 (21歲)，買了一大罐松露醬只做了一次義大利麵，放到過期發霉。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="text-primary-600 font-bold mb-2">Step 2: 定義問題 (Define)</div>
+                    <h3 class="text-xl font-bold mb-3">呼叫「AI 策略顧問」</h3>
+                    <p class="text-sm text-gray-600 mb-4"><strong>我的初版 HMW：</strong>我們如何讓大學生把吃不完的食物送給別人？</p>
+                    <div class="bg-white p-3 rounded text-sm border-l-2 border-red-400 shadow-sm">
+                        <strong>AI (毒舌評委模式) 打槍：</strong>
+                        <p class="mt-1 text-gray-600">「太弱！這聽起來像廚餘回收。忽略了GenZ對『隱私』與『社交恐懼』的在意。」</p>
+                    </div>
+                    <div class="bg-white p-3 rounded text-sm border-l-2 border-primary-500 mt-2 shadow-sm">
+                        <strong>修正後 HMW：</strong>
+                        <p class="mt-1 text-gray-600">我們如何將租屋族的「畸零食材」變成一種匿名尋寶遊戲，在消除面交尷尬的同時，解決調味料過期的問題？</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="text-primary-600 font-bold mb-2">Step 3: 發想 (Ideate)</div>
+                    <h3 class="text-xl font-bold mb-3">呼叫「AI 腦力激盪大師」</h3>
+                    <p class="text-sm text-gray-600 mb-4"><strong>強制量產：</strong>要求 AI 扮演行為經濟學家，產出 50 個解方。</p>
+                    <div class="bg-white p-3 rounded text-sm border-l-2 border-gray-300 shadow-sm">
+                        <strong>人類的決策 (我挑選了 #23)：</strong>
+                        <p class="mt-1 text-gray-600"><strong>挑選「BiteSwipe 剩食交友軟體」：</strong>AI 提議的「區塊鏈蔬菜履歷」太硬核。BiteSwipe 用 Tinder 的右滑機制，完美解決了大學生覺得環保很無聊的問題，用多巴胺驅動永續。</p>
+                    </div>
+                </div>
+
+                <!-- Step 4 & 5 Combined for space -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-sm border border-gray-200 lg:col-span-3 flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                        <div class="text-primary-600 font-bold mb-2">Step 4: 原型製作 (Prototype)</div>
+                        <h3 class="text-xl font-bold mb-3">呼叫「AI 前端工程師」</h3>
+                        <p class="text-sm text-gray-600 mb-2">將規格寫成 Prompt 丟給 AI 撰寫 HTML/Tailwind 代碼，產出你現在看到的這份互動式網頁與手機 Demo。</p>
+                    </div>
+                    <div class="flex-1 border-l-0 md:border-l border-gray-200 md:pl-6">
+                        <div class="text-primary-600 font-bold mb-2">Step 5: 測試 (Test)</div>
+                        <h3 class="text-xl font-bold mb-3">呼叫「AI 虛擬奧客」</h3>
+                        <p class="text-sm text-gray-600 mb-2"><strong>AI 攻擊：</strong>「拿到別人開過的食物不會被毒死嗎？食安責任歸屬不清！」</p>
+                        <p class="text-sm text-primary-600 font-bold mt-2"><strong>我的迭代方案：</strong>這點非常關鍵。我在 App 內加入了「未拆封 / 已拆封」強制標籤，並且引入「校園信譽評分機制」，低於 4 顆星將無法索取高價值食材。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Human Touch (40%) -->
+    <section id="human" class="py-16 bg-primary-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <span class="bg-primary-200 text-primary-800 px-4 py-1 rounded-full text-sm font-bold tracking-wide">The Human Touch (40%)</span>
+                <h2 class="mt-4 text-3xl font-extrabold text-gray-900 mb-2">機器的算力，人類的決斷</h2>
+                <p class="text-gray-600">在這趟 AI 協作中，我做了什麼 AI 做不到的關鍵決策？</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 border border-primary-100 shadow-lg relative overflow-hidden">
+                <i class="fas fa-hand-holding-heart absolute -right-4 -bottom-4 text-9xl text-primary-50 opacity-50"></i>
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">決策點：推翻 AI 的「無人機運送」與「付費訂閱制」</h3>
+                    
+                    <p class="text-gray-700 mb-4 leading-relaxed">
+                        當我詢問 AI 如何解決「面交很麻煩」的問題時，AI 給了我非常科技感但不切實際的答案：<br>
+                        <span class="text-red-500 italic">「使用無人機將半顆高麗菜空投到鄰居陽台」</span> 或是 <span class="text-red-500 italic">「建立付費的冷鏈物流訂閱制」。</span>
+                    </p>
+
+                    <div class="bg-primary-50 p-5 rounded-lg border-l-4 border-primary-500 shadow-sm my-6">
+                        <h4 class="font-bold text-primary-700 mb-2">我的「人類決斷」：低科技但極度落地的「實體轉運站」</h4>
+                        <p class="text-gray-700">
+                            我果斷推翻了 AI。我是在解決大學生的問題，不是在火星建立殖民地。為了送半顆高麗菜花物流費完全不符成本效益。<br><br>
+                            因此，我結合了對校園生活的理解，提出了 <strong>「BiteStation (校園共享冰箱轉運站)」</strong> 的概念：我們與學校宿舍的交誼廳合作，放置一台具有智慧密碼鎖的冰箱。配對成功後，A 將食材放進冰箱並產生一組一次性密碼，B 憑密碼取件。<strong>完全不需見面、不需要運費，徹底消除社交摩擦力。</strong>
+                        </p>
+                    </div>
+
+                    <p class="text-gray-700 leading-relaxed font-bold">
+                        總結來說，AI 是超級大腦，能在一秒鐘給出 50 個解方與寫出完整的網頁程式碼。但唯有人類對「生活情境的真實體悟 (大學生有多窮、多怕尷尬)」，才能從一堆科技名詞中，篩選並打磨出真正能活下去的永續商業模式。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm border-t border-gray-800">
+        <p>本平台由 100% AI 協作生成。Zero-Manual Draft Principle fully respected.</p>
+        <p class="mt-2 text-primary-500 font-bold">Green Tech Startup Final Project.</p>
+    </footer>
+
+    <!-- JavaScript for Prototype Logic & Teacher Sandbox -->
+    <script>
+        // --- 1. Phone Prototype Logic ---
+        const foodItems = [
+            { id: 1, image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80', title: '剩半罐的義大利麵醬', desc: '已開封 | 剩餘 40% | 下週過期', owner: '@PastaLover', tag: '省 $60' },
+            { id: 2, image: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80', title: '馬鈴薯 2 顆', desc: '未拆封 | 放了三天 | 男四舍', owner: '@DormChef', tag: '省 $35' },
+            { id: 3, image: 'https://images.unsplash.com/photo-1587049352847-4d4b12a1413e?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80', title: '韓式辣醬', desc: '只挖過一匙 | 保存期限到年底', owner: '@SpicyBoy', tag: '省 $120' },
+        ];
+
+        let currentIndex = 0;
+        let foodSaved = 8.5;
+        let moneySaved = 450;
+        const container = document.getElementById('card-container');
+        const emptyState = document.getElementById('empty-state');
+        const foodScoreDisplay = document.getElementById('food-score');
+        const moneyScoreDisplay = document.getElementById('money-score');
+
+        function createCard(item) {
+            const card = document.createElement('div');
+            card.className = 'swipe-card absolute w-full max-w-[280px] bg-white rounded-2xl shadow-xl overflow-hidden cursor-grab active:cursor-grabbing z-20';
+            card.innerHTML = `
+                <div class="h-80 w-full bg-gray-200 relative">
+                    <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover">
+                    <div class="absolute top-3 right-3 bg-white/90 backdrop-blur text-primary-600 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                        ${item.tag}
+                    </div>
+                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4">
+                        <h3 class="text-white font-bold text-xl drop-shadow-md">${item.title}</h3>
+                        <p class="text-gray-200 text-sm mt-1">${item.desc}</p>
+                    </div>
+                </div>
+                <div class="p-3 bg-white flex items-center justify-between border-t border-gray-100">
+                    <span class="text-sm font-medium text-gray-600"><i class="fas fa-user-circle mr-1 text-gray-400"></i>${item.owner}</span>
+                    <span class="text-xs bg-primary-50 text-primary-600 px-2 py-1 rounded-md border border-primary-100">距離 150m</span>
+                </div>
+            `;
+            return card;
+        }
+
+        function renderCard() {
+            container.innerHTML = '';
+            if (currentIndex < foodItems.length) {
+                container.appendChild(createCard(foodItems[currentIndex]));
+                emptyState.classList.add('hidden');
+            } else {
+                emptyState.classList.remove('hidden');
+            }
+        }
+
+        function handleSwipe(direction) {
+            if (currentIndex >= foodItems.length) return;
+            
+            const card = container.firstChild;
+            if (direction === 'left') {
+                card.classList.add('swipe-left');
+            } else {
+                card.classList.add('swipe-right');
+                // Simulate impact increase on 'Match'
+                foodSaved += 0.5;
+                moneySaved += parseInt(foodItems[currentIndex].tag.replace('省 $', ''));
+                foodScoreDisplay.innerText = `${foodSaved.toFixed(1)} kg`;
+                moneyScoreDisplay.innerText = `$ ${moneySaved}`;
+                
+                setTimeout(() => {
+                    alert("🎉 配對成功！\n食材已放置於【交誼廳 BiteStation 共享冰箱】\n取件密碼：7788");
+                }, 300);
+            }
+            
+            setTimeout(() => {
+                currentIndex++;
+                renderCard();
+            }, 300);
+        }
+
+        function resetCards() {
+            currentIndex = 0;
+            renderCard();
+        }
+
+        renderCard();
+
+        // --- 2. Teacher Sandbox Logic ---
+        
+        // Typing effect helper
+        async function typeWriter(text, elementId, speed = 30) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            el.classList.add('typing-cursor');
+            for (let i = 0; i < text.length; i++) {
+                el.innerHTML += text.charAt(i);
+                await new Promise(r => setTimeout(r, speed));
+            }
+            el.classList.remove('typing-cursor');
+        }
+
+        function runAIVisionTest() {
+            const loading = document.getElementById('vision-loading');
+            const output = document.getElementById('vision-output');
+            output.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                const aiResult = `[圖像辨識完成]\n\n🔹 物品名稱：牛番茄 (Tomato)\n🔹 數量估計：2 顆 (約 300g)\n🔹 狀態評估：表皮微皺，建議 2 天內食用完畢\n🔹 AI 自動標籤生成：#煮湯必備 #可生食\n🔹 預估減碳價值：0.8 kg CO2e\n\n✅ 系統已自動填寫上架表單。`;
+                typeWriter(aiResult, 'vision-output', 25);
+            }, 1200);
+        }
+
+        function runPromptTest(type) {
+            const output = document.getElementById('prompt-output');
+            output.innerHTML = '';
+            output.className = 'whitespace-pre-line '; // reset color
+
+            if (type === 'bad') {
+                output.classList.add('text-red-400');
+                const text = `> 執行指令："幫我想一個解決剩食的APP"\n\n[AI 產出中...]\n1. 建立一個布告欄，讓大家發文送食物。\n2. 辦一個剩食交換大會。\n3. 教大家怎麼煮廚餘。\n\n❌ 教授評語：太發散、無商業模式、不了解年輕人習性。`;
+                typeWriter(text, 'prompt-output', 20);
+            } else {
+                output.classList.add('text-green-400');
+                const text = `> 執行指令："扮演 YC 創投評委。針對『大學生零星食材浪費』，設計一個結合『多巴胺滑動(Tinder)』與『無接觸取件』的商業模式。"\n\n[AI 產出中...]\n💡 產品概念：BiteSwipe\n\n核心機制：\n1. 【盲盒式滑動】：使用者右滑周遭鄰居的畸零食材，配對成功產生多巴胺。\n2. 【BiteStation 智慧鎖】：解決面交尷尬，將宿舍公共冰箱改造成共享點，透過一次性密碼取物。\n3. 【永續點數變現】：成功分享食材可獲得點數，折抵周邊學餐費用。\n\n✅ 教授評語：痛點明確，具備行為經濟學誘因，解法高度落地！`;
+                typeWriter(text, 'prompt-output', 20);
+            }
+        }
+    </script>
+</body>
+</html>
